@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cozy Critters Tic-Tac-Toe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="woodland">
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge" id="brandIcon" aria-hidden="true"></span>
+        <div>
+          <h1>Cozy Critters</h1>
+          <p class="subtitle">Warm Storybook Tic-Tac-Toe</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="howToPlayBtn" class="pill-btn secondary-btn" type="button" aria-label="How to Play">
+          <span class="btn-emoji">📖</span> How to Play
+        </button>
+        <button id="soundToggleBtn" class="icon-btn" type="button" aria-label="Toggle Sound" title="Sound On">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="game-layout">
+      <!-- Controls Panel -->
+      <section class="wood-card controls-panel" aria-label="Game Settings">
+        <!-- Theme Picker -->
+        <div class="control-group">
+          <label class="group-label">Sticker Theme</label>
+          <div class="segmented-control" role="radiogroup" aria-label="Sticker Theme">
+            <button class="seg-btn active" data-theme-choice="woodland" type="button">
+              <span>🐻</span> Woodland
+            </button>
+            <button class="seg-btn" data-theme-choice="garden" type="button">
+              <span>🌻</span> Garden
+            </button>
+            <button class="seg-btn" data-theme-choice="bakery" type="button">
+              <span>🧁</span> Bakery
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode Picker -->
+        <div class="control-group">
+          <label class="group-label">Game Mode</label>
+          <div class="segmented-control two-col" role="radiogroup" aria-label="Game Mode">
+            <button class="seg-btn active" data-mode-choice="classic" type="button">
+              <span>🪵</span> Classic
+            </button>
+            <button class="seg-btn" data-mode-choice="magic3" type="button">
+              <span>✨</span> Magic 3
+            </button>
+          </div>
+          <p class="mode-hint" id="modeHint">
+            Line up 3 matching stickers in a row, column, or diagonal to win!
+          </p>
+        </div>
+
+        <!-- Opponent Picker -->
+        <div class="control-group">
+          <label class="group-label">Play Against</label>
+          <div class="segmented-control two-col" role="radiogroup" aria-label="Opponent">
+            <button class="seg-btn active" data-opponent-choice="bot" type="button">
+              <span>🤖</span> Friendly Bot
+            </button>
+            <button class="seg-btn" data-opponent-choice="pvp" type="button">
+              <span>🧑‍🤝‍🧑</span> 2 Players
+            </button>
+          </div>
+        </div>
+
+        <!-- Bot Difficulty -->
+        <div class="control-group" id="difficultyGroup">
+          <label class="group-label">Bot Buddy</label>
+          <div class="segmented-control" role="radiogroup" aria-label="Bot Difficulty">
+            <button class="seg-btn" data-diff-choice="easy" type="button">
+              <span>😴</span> Sleepy
+            </button>
+            <button class="seg-btn active" data-diff-choice="medium" type="button">
+              <span>🦊</span> Clever
+            </button>
+            <button class="seg-btn" data-diff-choice="hard" type="button">
+              <span>🦉</span> Wise
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Board & Scoreboard Section -->
+      <section class="play-area" aria-label="Game Board">
+        <!-- Scoreboard -->
+        <div class="scoreboard">
+          <div class="score-pill p1-card active-turn" id="p1ScoreCard">
+            <div class="score-avatar" id="p1ScoreIcon"></div>
+            <div class="score-info">
+              <span class="score-name" id="p1Name">Bear</span>
+              <span class="score-value" id="p1Score">0</span>
+            </div>
+          </div>
+
+          <div class="score-pill tie-card" id="tieScoreCard">
+            <span class="tie-label">Ties</span>
+            <span class="score-value" id="tieScore">0</span>
+          </div>
+
+          <div class="score-pill p2-card" id="p2ScoreCard">
+            <div class="score-avatar" id="p2ScoreIcon"></div>
+            <div class="score-info">
+              <span class="score-name" id="p2Name">Fox (Bot)</span>
+              <span class="score-value" id="p2Score">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Banner -->
+        <div class="status-banner" id="statusBanner" role="status" aria-live="polite">
+          <span class="status-icon" id="statusIcon"></span>
+          <span class="status-text" id="statusText">Bear's turn! Pick a wooden tile.</span>
+        </div>
+
+        <!-- Wooden Toy Board -->
+        <div class="wooden-board-frame">
+          <div class="board-grid" id="boardGrid" role="grid" aria-label="3 by 3 Tic Tac Toe Board">
+            <!-- 9 tiles generated by JS -->
+          </div>
+        </div>
+
+        <!-- Bottom Action Buttons -->
+        <div class="board-actions">
+          <button id="newRoundBtn" class="pill-btn primary-btn" type="button">
+            <span>🌱</span> New Round
+          </button>
+          <button id="resetScoresBtn" class="pill-btn ghost-btn" type="button">
+            <span>🔄</span> Reset Scores
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Illustrated How To Play Modal -->
+  <div class="modal-backdrop hidden" id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModalBtn" type="button" aria-label="Close How to Play">✕</button>
+      <div class="modal-header">
+        <span class="modal-badge">📖</span>
+        <h2 id="howToTitle">How to Play Cozy Critters</h2>
+        <p>Simple, warm fun for the whole family!</p>
+      </div>
+
+      <div class="guide-steps">
+        <!-- Step 1: Classic -->
+        <div class="guide-card">
+          <div class="guide-visual mini-classic" aria-hidden="true">
+            <div class="mini-cell win">🐻</div>
+            <div class="mini-cell">🦊</div>
+            <div class="mini-cell"></div>
+            <div class="mini-cell"></div>
+            <div class="mini-cell win">🐻</div>
+            <div class="mini-cell">🦊</div>
+            <div class="mini-cell"></div>
+            <div class="mini-cell"></div>
+            <div class="mini-cell win">🐻</div>
+          </div>
+          <div class="guide-copy">
+            <h3>1. Classic Mode</h3>
+            <p>Take turns placing your cute sticker on any empty wooden tile. The first player to line up <strong>3 in a row</strong> (across, down, or diagonally) wins!</p>
+          </div>
+        </div>
+
+        <!-- Step 2: Magic 3 -->
+        <div class="guide-card highlight-card">
+          <div class="guide-visual mini-magic" aria-hidden="true">
+            <div class="mini-cell leaving-demo">
+              <span>🐻</span>
+              <span class="mini-tag">✨ Next!</span>
+            </div>
+            <div class="mini-cell">🦊</div>
+            <div class="mini-cell">🐻</div>
+            <div class="mini-cell"></div>
+            <div class="mini-cell">🦊</div>
+            <div class="mini-cell"></div>
+            <div class="mini-cell">🐻</div>
+            <div class="mini-cell"></div>
+            <div class="mini-cell">🦊</div>
+          </div>
+          <div class="guide-copy">
+            <h3>2. Magic 3 Mode (No Ties!)</h3>
+            <p>Each player can only keep <strong>3 stickers</strong> on the board at once. Once you have 3 stickers, your oldest one gently wobbles with a <strong>"✨ Leaving next!"</strong> tag — it will hop off the board as soon as you place your next sticker!</p>
+          </div>
+        </div>
+
+        <!-- Step 3: Themes & Bots -->
+        <div class="guide-card">
+          <div class="guide-visual mini-themes" aria-hidden="true">
+            <div class="theme-chip">🐻 &amp; 🦊</div>
+            <div class="theme-chip">🌻 &amp; 🐞</div>
+            <div class="theme-chip">🧁 &amp; 🍩</div>
+          </div>
+          <div class="guide-copy">
+            <h3>3. Pick Your Friends</h3>
+            <p>Switch between <strong>Woodland</strong>, <strong>Garden</strong>, and <strong>Bakery</strong> stickers anytime. Play pass-and-play with a friend, or challenge our <strong>Sleepy</strong>, <strong>Clever</strong>, or <strong>Wise</strong> bot buddies.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="gotItBtn" class="pill-btn primary-btn" type="button">Got it, let's play!</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
